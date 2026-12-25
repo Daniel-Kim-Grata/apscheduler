@@ -7,7 +7,7 @@ import attrs
 from attr.validators import instance_of, optional
 
 from .._converters import as_aware_datetime, as_date, as_timezone
-from .._utils import require_state_version, timezone_repr
+from .._utils import require_state_version, time_exists, timezone_repr
 from ..abc import Trigger
 
 
@@ -27,7 +27,7 @@ class CalendarIntervalTrigger(Trigger):
     always be executed on the same day of the month at the same wall clock time,
     assuming the date and time are valid.
 
-    If the resulting datetime is invalid due to a daylight saving forward shift, the
+    If the resulting datetime does not exist after a forward shift in UTC offset, the
     date is discarded and the process moves on to the next date. If instead the datetime
     is ambiguous due to a backward DST shift, the earlier of the two resulting datetimes
     is used.
@@ -113,12 +113,8 @@ class CalendarIntervalTrigger(Trigger):
             if self.end_date and next_date > self.end_date:
                 return None
 
-            # Combine the date with the designated time and normalize the result
-            timestamp = datetime.combine(next_date, self._time).timestamp()
-            next_time = datetime.fromtimestamp(timestamp, self.timezone)
-
-            # Check if the time is off due to normalization and a forward DST shift
-            if next_time.timetz() != self._time:
+            next_time = datetime.combine(next_date, self._time)
+            if not time_exists(next_time):
                 previous_date = next_date
             else:
                 self._last_fire_date = next_date

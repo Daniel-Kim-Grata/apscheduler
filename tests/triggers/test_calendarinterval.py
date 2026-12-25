@@ -144,6 +144,23 @@ def test_missing_time_crossing_midnight(
     assert trigger.next() is None
 
 
+@pytest.mark.parametrize("end_day, expected_days", [(30, [29]), (31, [29, 31])])
+def test_skipped_date(end_day: int, expected_days: list[int]) -> None:
+    # Apia skipped December 30, 2011, without changing the time of day.
+    timezone = ZoneInfo("Pacific/Apia")
+    trigger = CalendarIntervalTrigger(
+        days=1,
+        hour=12,
+        start_date=date(2011, 12, 29),
+        end_date=date(2011, 12, end_day),
+        timezone=timezone,
+    )
+    for day in expected_days:
+        assert trigger.next() == datetime(2011, 12, day, 12, tzinfo=timezone)
+
+    assert trigger.next() is None
+
+
 def test_repeated_time(timezone, serializer):
     """
     Test that if the designated time is repeated during a day due to a backward DST
