@@ -264,14 +264,14 @@ Limiting the number of concurrently executing instances of a job
 
 **Option**: ``max_running_jobs``
 
-It is possible to control the maximum number of concurrently running jobs for a
-particular task. By default, only one job is allowed to be run for every task.
-This means that if the job is about to be run but there is another job for the same task
-still running, the later job is terminated with the outcome of
+By default, only one job per task can run at a time. When a task reaches its limit,
+additional jobs for that task remain queued. If a job's
+:ref:`start deadline <controlling-how-much-a-job-can-be-started-late>` passes while
+it waits, the data store releases it with the outcome
 :attr:`~JobOutcome.missed_start_deadline`.
 
-To allow more jobs to be concurrently running for a task, pass the desired maximum
-number as the ``max_running_jobs`` keyword argument to :meth:`~Scheduler.add_schedule`.
+To change the limit, pass ``max_running_jobs`` to :meth:`~Scheduler.configure_task`
+or the :func:`@task <task>` decorator.
 
 .. _controlling-how-much-a-job-can-be-started-late:
 
